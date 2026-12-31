@@ -22,7 +22,7 @@ jobs:
           "$HOME/.elan/bin/elan" --version
 
       - run: sudo apt-get update
-      - run: sudo apt-get install -y --no-install-recommends texlive-xetex texlive-luatex texlive-latex-recommended lmodern cm-super
+      - run: sudo apt-get install -y --no-install-recommends texlive-xetex texlive-luatex texlive-latex-recommended texlive-fonts-recommended lmodern cm-super
       - run: bash scripts/check-tex-engines.sh
       - run: lake build render-tests
       - run: lake exe render-tests
