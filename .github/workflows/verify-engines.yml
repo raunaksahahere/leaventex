@@ -1,0 +1,28 @@
+name: Verify TeX engines
+on: [push]
+permissions:
+  contents: read
+
+jobs:
+  pdflatex:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # elan reads lean-toolchain and downloads v4.36.0 on first use. Installing
+      # it with no default toolchain avoids pulling a second, unused SDK.
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://elan.lean-lang.org/elan-init.sh \
+            | sh -s -- -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" --version
+
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y --no-install-recommends texlive-xetex texlive-luatex texlive-latex-recommended lmodern cm-super
+      - run: bash scripts/check-tex-engines.sh
+      - run: lake build render-tests
+      - run: lake exe render-tests
